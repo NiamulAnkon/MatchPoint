@@ -1,0 +1,95 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "A · Dashboard"
+    },
+    {
+      "file": "Tournaments.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "B · Tournaments"
+    },
+    {
+      "file": "Create.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "C · Create tournament"
+    },
+    {
+      "file": "Overview.dc.html",
+      "x": 0,
+      "y": 920,
+      "w": 1280,
+      "h": 800,
+      "title": "D · Overview"
+    },
+    {
+      "file": "Teams.dc.html",
+      "x": 1360,
+      "y": 920,
+      "w": 1280,
+      "h": 800,
+      "title": "E · Teams"
+    },
+    {
+      "file": "Fixtures.dc.html",
+      "x": 2720,
+      "y": 920,
+      "w": 1280,
+      "h": 800,
+      "title": "F · Fixtures"
+    },
+    {
+      "file": "MatchCenter.dc.html",
+      "x": 0,
+      "y": 1840,
+      "w": 1280,
+      "h": 800,
+      "title": "G · Match center"
+    },
+    {
+      "file": "Standings.dc.html",
+      "x": 1360,
+      "y": 1840,
+      "w": 1280,
+      "h": 800,
+      "title": "H · Standings"
+    },
+    {
+      "file": "Bracket.dc.html",
+      "x": 2720,
+      "y": 1840,
+      "w": 1280,
+      "h": 800,
+      "title": "I · Knockout bracket"
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 0,
+      "y": 2760,
+      "w": 1280,
+      "h": 800,
+      "title": "J · Settings"
+    },
+    {
+      "file": "Components.dc.html",
+      "x": 1360,
+      "y": 2760,
+      "w": 1280,
+      "h": 800,
+      "title": "Components and states"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
