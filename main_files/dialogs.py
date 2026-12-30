@@ -1,4 +1,4 @@
-from PyQt5.QtCore import QDate, Qt
+from PyQt5.QtCore import QDate, QSize, Qt
 from PyQt5.QtWidgets import (
     QComboBox,
     QDateEdit,
@@ -15,6 +15,7 @@ from PyQt5.QtWidgets import (
 )
 
 from .database import FORMATS
+from .icons import app_icon
 
 
 class TournamentDialog(QDialog):
@@ -61,12 +62,14 @@ class TournamentDialog(QDialog):
         format_row.setSpacing(10)
         self.format_buttons = {}
         descriptions = {
-            FORMATS[0]: ("𖧧", "Single elimination. Lose once and you are out."),
-            FORMATS[1]: ("🖧 𖧧", "Groups play first; top teams advance to playoffs."),
-            FORMATS[2]: ("⫶☰ 𖧧", "A league table followed by knockout playoffs."),
+            FORMATS[0]: ("trophy.png", "Single elimination. Lose once and you are out."),
+            FORMATS[1]: ("network.png", "Groups play first; top teams advance to playoffs."),
+            FORMATS[2]: ("list-ordered.png", "A league table followed by knockout playoffs."),
         }
-        for label, (icon, explanation) in descriptions.items():
-            button = QPushButton(icon + "\n" + label + "\n" + explanation)
+        for label, (icon_name, explanation) in descriptions.items():
+            button = QPushButton(label + "\n" + explanation)
+            button.setIcon(app_icon(icon_name))
+            button.setIconSize(QSize(24, 24))
             button.setMinimumHeight(92)
             button.setCheckable(True)
             button.setStyleSheet("QPushButton { text-align: left; padding: 11px; white-space: normal; }")

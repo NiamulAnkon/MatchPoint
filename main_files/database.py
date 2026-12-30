@@ -7,6 +7,11 @@ from PyQt5.QtCore import QStandardPaths
 
 
 FORMATS = ("Knockout", "Group Stage + Knockout", "League + Knockout")
+LEGACY_SAMPLE_TOURNAMENTS = (
+    ("Metro Sports Club", "City Champions Cup"),
+    ("Metro Sports Club", "Winter Knockout Trophy"),
+    ("District Schools Board", "Spring Schools League"),
+)
 
 
 class Database:
@@ -69,80 +74,13 @@ class Database:
                 self.connection.execute(
                     "ALTER TABLE tournaments ADD COLUMN knockout_start TEXT NOT NULL DEFAULT 'Semi-finals'"
                 )
-        if not self.connection.execute("SELECT 1 FROM tournaments LIMIT 1").fetchone():
-            self._seed()
+            self._remove_legacy_sample_data()
 
-    def _seed(self):
-        with self.connection:
-            tournaments = [
-                ("Metro Sports Club", "City Champions Cup", FORMATS[1], "In progress", 2, 2, "Random draw", 1),
-                ("Metro Sports Club", "Winter Knockout Trophy", FORMATS[0], "Completed", 2, 2, "Random draw", 1),
-                ("District Schools Board", "Spring Schools League", FORMATS[2], "Draft", 2, 2, "Manual", 1),
-            ]
-            tournament_ids = []
-            for item in tournaments:
-                cursor = self.connection.execute(
-                    """INSERT INTO tournaments
-                    (organization, name, format, status, groups_count, qualifiers, assignment, league_rounds)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                    item,
-                )
-                tournament_ids.append(cursor.lastrowid)
-
-            city_names = [
-                ("Riverside FC", "RIV", "Group A"), ("Harbor United", "HAR", "Group A"),
-                ("Northgate", "NOR", "Group A"), ("Oakfield", "OAK", "Group A"),
-                ("Summit FC", "SUM", "Group B"), ("Ironwood", "IRN", "Group B"),
-                ("Lakeside", "LAK", "Group B"), ("Redbridge", "RED", "Group B"),
-            ]
-            winter_names = [
-                ("Falcons", "FAL", ""), ("Comets", "COM", ""),
-                ("United City", "UTC", ""), ("Wanderers", "WAN", ""),
-                ("Athletic Club", "ATH", ""), ("Rovers", "ROV", ""),
-                ("Eastside FC", "EAS", ""), ("West End", "WES", ""),
-            ]
-            spring_names = [
-                ("Lincoln School", "LIN", ""), ("Central Academy", "CEN", ""),
-                ("Valley High", "VAL", ""), ("Eastfield Prep", "EAS", ""),
-                ("Northside School", "NOR", ""), ("Brookside Academy", "BRO", ""),
-            ]
-            team_ids = {}
-            for tournament_id, teams in zip(tournament_ids, (city_names, winter_names, spring_names)):
-                for name, abbr, group_name in teams:
-                    cursor = self.connection.execute(
-                        "INSERT INTO teams (tournament_id, name, abbreviation, group_name) VALUES (?, ?, ?, ?)",
-                        (tournament_id, name, abbr, group_name),
-                    )
-                    team_ids[(tournament_id, name)] = cursor.lastrowid
-
-            city_id, winter_id, _ = tournament_ids
-            sample_matches = [
-                (city_id, 1, "Riverside FC", "Harbor United", "2026-12-12", "Completed", 2, 1, "Group A"),
-                (city_id, 2, "Northgate", "Oakfield", "2026-12-12", "Completed", 0, 0, "Group A"),
-                (city_id, 3, "Riverside FC", "Oakfield", "2026-12-19", "Completed", 3, 0, "Group A"),
-                (city_id, 4, "Harbor United", "Northgate", "2026-12-19", "Completed", 2, 0, "Group A"),
-                (city_id, 5, "Riverside FC", "Northgate", "2026-12-26", "Completed", 1, 1, "Group A"),
-                (city_id, 6, "Harbor United", "Oakfield", "2026-12-26", "Completed", 3, 1, "Group A"),
-                (city_id, 11, "Summit FC", "Ironwood", "2027-01-02", "Scheduled", None, None, "Group B"),
-                (city_id, 12, "Lakeside", "Redbridge", "2027-01-02", "Scheduled", None, None, "Group B"),
-                (winter_id, 1, "Falcons", "Comets", "2026-12-10", "Completed", 2, 0, "Quarter-finals"),
-                (winter_id, 2, "United City", "Wanderers", "2026-12-10", "Completed", 1, 3, "Quarter-finals"),
-                (winter_id, 3, "Athletic Club", "Rovers", "2026-12-11", "Completed", 0, 2, "Quarter-finals"),
-                (winter_id, 4, "Eastside FC", "West End", "2026-12-11", "Completed", 4, 1, "Quarter-finals"),
-                (winter_id, 5, "Falcons", "Wanderers", "2026-12-17", "Completed", 1, 0, "Semi-finals"),
-                (winter_id, 6, "Rovers", "Eastside FC", "2026-12-17", "Completed", 2, 1, "Semi-finals"),
-                (winter_id, 7, "Falcons", "Rovers", "2026-12-20", "Completed", 3, 2, "Final"),
-            ]
-            for tournament_id, number, home, away, match_date, status, home_score, away_score, round_name in sample_matches:
-                self.connection.execute(
-                    """INSERT INTO matches
-                    (tournament_id, number, home_team_id, away_team_id, match_date, status, home_score, away_score, round_name)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (
-                        tournament_id, number, team_ids[(tournament_id, home)], team_ids[(tournament_id, away)],
-                        match_date, status, home_score, away_score, round_name,
-                    ),
-                )
+    def _remove_legacy_sample_data(self):
+        self.connection.executemany(
+            "DELETE FROM tournaments WHERE organization = ? AND name = ?",
+            LEGACY_SAMPLE_TOURNAMENTS,
+        )
 
     def tournaments(self, search=""):
         query = """

@@ -12,7 +12,6 @@ QLabel#pageTitle { font-size: 22px; font-weight: 650; color: #F1F5F9; }
 QLabel#cardTitle { font-size: 15px; font-weight: 600; color: #F1F5F9; }
 QLabel#statValue { font-size: 27px; font-weight: 650; color: #F1F5F9; }
 QLabel#brand { font-size: 16px; font-weight: 750; letter-spacing: 1px; }
-QLabel#brandMark { color: #36C5F0; font-size: 20px; font-weight: 800; }
 QPushButton {
     min-height: 34px; padding: 0 13px; color: #F1F5F9;
     background: #1D2C40; border: 1px solid #28384C; border-radius: 6px;
@@ -79,7 +78,6 @@ QFrame#subcard { background: #F1F5F9; border: 1px solid #D9E2EC; border-radius: 
 QFrame#topbar { background: #FFFFFF; border-bottom: 1px solid #D9E2EC; }
 QLabel#muted, QLabel#eyebrow { color: #64748B; }
 QLabel#pageTitle, QLabel#cardTitle, QLabel#statValue, QLabel#brand { color: #162235; }
-QLabel#brandMark { color: #087EA4; font-size: 20px; font-weight: 800; }
 QPushButton { min-height: 34px; padding: 0 13px; color: #162235; background: #EDF2F7; border: 1px solid #D9E2EC; border-radius: 6px; font-weight: 600; }
 QPushButton:hover { background: #E1EAF2; }
 QPushButton[variant="primary"] { color: #FFFFFF; background: #087EA4; border-color: #087EA4; }

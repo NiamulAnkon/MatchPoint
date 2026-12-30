@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-The first launch creates a local SQLite database with sample tournaments so you can explore the interface. Application data is stored in the operating system's application-data directory. Use **Settings → Back up database** to create a backup.
+The first launch creates an empty `matchpoint.db` in the operating system's application-data directory. The exact file path is shown under **Settings → Database & backup**. Changes are stored locally and persist between launches. Use **Settings → Back up database** to create a separate backup.
 
 ## Included workflows
 

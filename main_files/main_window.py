@@ -1,7 +1,7 @@
 import csv
 import sqlite3
 
-from PyQt5.QtCore import Qt, QSettings
+from PyQt5.QtCore import QSize, Qt, QSettings
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (
     QAbstractItemView,
@@ -27,15 +27,23 @@ from PyQt5.QtWidgets import (
 
 from .database import FORMATS
 from .dialogs import MatchDialog, ResultDialog, TeamDialog, TournamentDialog
+from .icons import app_icon, load_icon
 from .styles import DARK_STYLESHEET, LIGHT_STYLESHEET
 
 
 NAV_ITEMS = (
-    ("Dashboard", "📊"),
-    ("Tournaments", "⚔️"),
-    ("Teams", "👥"),
-    ("Settings", "⚙️"),
+    ("Dashboard", "layout-dashboard.png"),
+    ("Tournaments", "tournament.ico"),
+    ("Teams", "teams.ico"),
+    ("Settings", "settings.png"),
 )
+WORKSPACE_TAB_ICONS = {
+    "Teams": "users.png",
+    "Fixtures": "list-ordered.png",
+    "Standings": "list-ordered.png",
+    "Knockout Bracket": "git-branch.png",
+    "Export": "list-ordered.png",
+}
 STATUS_COLORS = {
     "In progress": ("#36C5F0", "#17354B"),
     "Completed": ("#22C55E", "#17372F"),
@@ -124,7 +132,9 @@ class MainWindow(QMainWindow):
         self.workspace_tournament_id = None
         self.workspace_tab = "Overview"
         self.nav_buttons = {}
+        self._icon_color = "#36C5F0"
         self.setWindowTitle("MATCHPOINT — Tournament Management")
+        self.setWindowIcon(load_icon("logo.ico"))
         self.setMinimumSize(1024, 680)
         self.resize(1360, 860)
 
@@ -147,8 +157,10 @@ class MainWindow(QMainWindow):
 
         brand = QHBoxLayout()
         brand.setContentsMargins(8, 3, 4, 20)
-        mark = QLabel("◈")
-        mark.setObjectName("brandMark")
+        mark = QLabel()
+        mark.setObjectName("brandLogo")
+        mark.setPixmap(load_icon("logo.ico").pixmap(QSize(30, 30)))
+        mark.setFixedSize(30, 30)
         name = QLabel("MATCHPOINT")
         name.setObjectName("brand")
         brand.addWidget(mark)
@@ -156,8 +168,10 @@ class MainWindow(QMainWindow):
         brand.addStretch()
         sidebar_layout.addLayout(brand)
 
-        for label, icon in NAV_ITEMS:
-            button = make_button(icon + "    " + label, lambda checked=False, item=label: self._navigate(item), "nav")
+        for label, icon_name in NAV_ITEMS:
+            button = make_button(label, lambda checked=False, item=label: self._navigate(item), "nav")
+            button.setIcon(app_icon(icon_name, self._icon_color))
+            button.setIconSize(QSize(18, 18))
             button.setCursor(Qt.PointingHandCursor)
             self.nav_buttons[label] = button
             sidebar_layout.addWidget(button)
@@ -166,7 +180,7 @@ class MainWindow(QMainWindow):
         divider.setFixedHeight(1)
         divider.setStyleSheet("background: #28384C; border: none;")
         sidebar_layout.addWidget(divider)
-        foot = QLabel("TOURNAMENT MANAGEMENT\nDesktop · V1.0")
+        foot = QLabel("MatchPoint\nDesktop · V1.0")
         foot.setObjectName("muted")
         foot.setStyleSheet("font-size: 10px; line-height: 1.5; padding: 10px 8px 0;")
         sidebar_layout.addWidget(foot)
@@ -196,6 +210,9 @@ class MainWindow(QMainWindow):
         is_dark = theme != "Light"
         QApplication.instance().setStyleSheet(DARK_STYLESHEET if is_dark else LIGHT_STYLESHEET)
         self.settings.setValue("theme", "Dark" if is_dark else "Light")
+        self._icon_color = "#36C5F0" if is_dark else "#087EA4"
+        for label, icon_name in NAV_ITEMS:
+            self.nav_buttons[label].setIcon(app_icon(icon_name, self._icon_color))
 
     def _navigate(self, section):
         self.current_section = section
@@ -262,11 +279,11 @@ class MainWindow(QMainWindow):
         scroll.setWidget(content)
         return scroll, layout
 
-    def _empty_state(self, title, detail, action_text=None, callback=None):
+    def _empty_state(self, title, detail, action_text=None, callback=None, icon_name="trophy.png"):
         card, layout = make_card()
         layout.setAlignment(Qt.AlignCenter)
-        icon = QLabel("◌")
-        icon.setStyleSheet("color: #36C5F0; font-size: 34px;")
+        icon = QLabel()
+        icon.setPixmap(app_icon(icon_name, self._icon_color).pixmap(QSize(36, 36)))
         icon.setAlignment(Qt.AlignCenter)
         heading = QLabel(title)
         heading.setObjectName("cardTitle")
@@ -623,6 +640,10 @@ class MainWindow(QMainWindow):
         visible_tabs.append("Export")
         for tab in visible_tabs:
             button = make_button(tab, lambda checked=False, name=tab: self._set_workspace_tab(name), "tab")
+            icon_name = WORKSPACE_TAB_ICONS.get(tab)
+            if icon_name:
+                button.setIcon(app_icon(icon_name, self._icon_color))
+                button.setIconSize(QSize(16, 16))
             set_active(button, tab == self.workspace_tab)
             tabs.addWidget(button)
         tabs.addStretch()
@@ -721,7 +742,13 @@ class MainWindow(QMainWindow):
                 table.setCellWidget(row, 3, self._team_actions(tournament, team_record))
             card_layout.addWidget(table)
         else:
-            card_layout.addWidget(self._empty_state("No teams registered", "Add the participating teams to start building this tournament.", "Add first team", lambda: self._add_team_to_tournament(tournament)))
+            card_layout.addWidget(self._empty_state(
+                "No teams registered",
+                "Add the participating teams to start building this tournament.",
+                "Add first team",
+                lambda: self._add_team_to_tournament(tournament),
+                "users.png",
+            ))
         layout.addWidget(card)
         return container
 
@@ -773,6 +800,7 @@ class MainWindow(QMainWindow):
                 "Generate a schedule from registered teams or add an individual fixture.",
                 "Generate fixtures",
                 lambda: self._generate_fixtures(tournament),
+                "list-ordered.png",
             ))
         layout.addWidget(card)
         return container
@@ -815,7 +843,11 @@ class MainWindow(QMainWindow):
                 layout.addWidget(card)
         else:
             card, card_layout = make_card("League table")
-            card_layout.addWidget(self._empty_state("No teams registered", "Register teams to build the league table."))
+            card_layout.addWidget(self._empty_state(
+                "No teams registered",
+                "Register teams to build the league table.",
+                icon_name="users.png",
+            ))
             layout.addWidget(card)
         return container
 
@@ -828,7 +860,13 @@ class MainWindow(QMainWindow):
             if match["round_name"] != "League" and not match["round_name"].startswith("Group ")
         ]
         if not matches:
-            outer.addWidget(self._empty_state("Knockout phase not started", "Add or generate knockout fixtures to populate the bracket.", "Open fixtures", lambda: self._set_workspace_tab("Fixtures")))
+            outer.addWidget(self._empty_state(
+                "Knockout phase not started",
+                "Add or generate knockout fixtures to populate the bracket.",
+                "Open fixtures",
+                lambda: self._set_workspace_tab("Fixtures"),
+                "git-branch.png",
+            ))
             return container
         groups = {}
         for match in matches:
@@ -1021,4 +1059,3 @@ class MainWindow(QMainWindow):
             if destination is not None:
                 destination.close()
         QMessageBox.information(self, "Backup complete", "The database backup was saved.")
-
